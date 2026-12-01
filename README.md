@@ -14,13 +14,13 @@ no installation, no Python needed.
 
 ## What it does
 
-- Shows a small toast in the bottom-right corner while Caps Lock is on,
-  and hides it when Caps Lock goes off
+- Shows a small red toast in the bottom-right corner while Caps Lock is on
+  (just "CAPS LOCK ON"), and hides it when Caps Lock goes off
 - Lives in the system tray as a little **Aa** icon (red when Caps Lock is on),
   so it's always there even when no toast is showing
 - Right-click the tray icon (or the toast) for options:
   - **Start with Windows** — launches automatically at login
-  - **Play sound on toggle** — a beep whenever Caps Lock changes
+  - **Play sound on toggle** — a beep when Caps Lock is turned on (never when turning it off)
   - **Quit**
 - The toast has an ✕ to dismiss it until the next time Caps Lock is toggled
 - Won't open twice — a second launch just exits quietly
