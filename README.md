@@ -20,7 +20,7 @@ no installation, no Python needed.
   so it's always there even when no toast is showing
 - Right-click the tray icon (or the toast) for options:
   - **Start with Windows** — launches automatically at login
-  - **Play sound on toggle** — a beep when Caps Lock is turned on (never when turning it off)
+  - **Play sound on toggle** — a soft high blip when Caps Lock is turned on (never when turning it off)
   - **Quit**
 - The toast has an ✕ to dismiss it until the next time Caps Lock is toggled
 - Won't open twice — a second launch just exits quietly
