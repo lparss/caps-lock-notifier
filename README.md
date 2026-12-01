@@ -25,6 +25,14 @@ no installation, no Python needed.
 - The toast has an ✕ to dismiss it until the next time Caps Lock is toggled
 - Won't open twice — a second launch just exits quietly
 
+## Uninstall
+
+Right-click the tray icon (or the toast) and choose **Uninstall...**.
+It asks once to confirm, then removes the Start with Windows shortcut,
+quits, and deletes the program file itself. That is everything the app
+ever creates — there is nothing else to clean up. (Or just quit it and
+delete `CapsLockNotifier.exe` by hand; same result.)
+
 ## Run from source
 
 Requires Python 3.9+ on Windows.
