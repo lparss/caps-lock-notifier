@@ -8,6 +8,8 @@ What it does:
   - Lives in the system tray (right-click the icon for options), so there is
     always a way to reach it even when Caps Lock is off and no toast is shown.
   - Remembers your choices: Start with Windows, play a sound on toggle.
+  - "Uninstall..." in the menu removes the Startup shortcut, quits, and
+    deletes the program file itself — a proper uninstall for a portable app.
 
 Run it:
   - Double-click this file (needs Python installed — pythonw, so no console
@@ -24,6 +26,7 @@ import os
 import subprocess
 import sys
 import tkinter as tk
+from tkinter import messagebox
 from pathlib import Path
 
 VK_CAPITAL = 0x14
@@ -252,6 +255,7 @@ class CapsLockNotifier:
                                  self._toggle_sound,
                                  checked=lambda item: self.sound_on),
                 pystray.Menu.SEPARATOR,
+                pystray.MenuItem("Uninstall...", self._uninstall),
                 pystray.MenuItem("Quit", self.quit),
             ),
         )
@@ -276,6 +280,7 @@ class CapsLockNotifier:
         menu.add_checkbutton(label="Play sound on toggle", variable=sound_var,
                              command=lambda: setattr(self, "sound_on", sound_var.get()))
         menu.add_separator()
+        menu.add_command(label="Uninstall...", command=self._uninstall)
         menu.add_command(label="Quit", command=self.quit)
         try:
             menu.tk_popup(event.x_root, event.y_root)
@@ -289,6 +294,40 @@ class CapsLockNotifier:
     def _toggle_sound(self):
         self.sound_on = not self.sound_on
         self._refresh_tray()
+
+    def _uninstall(self):
+        """Remove the Start with Windows shortcut, quit, and delete the
+        program file itself. A running exe cannot delete itself, so the
+        actual delete is a tiny detached PowerShell command that waits
+        2 seconds (until this process is gone) and then removes the file.
+        When running from source (.pyw) there is no exe to delete, so it
+        just removes the shortcut, quits, and says which files to delete.
+        """
+        if not messagebox.askyesno(
+                "Uninstall Caps Lock Notifier",
+                "This will quit the app, remove it from Start with Windows,\n"
+                "and delete the program file. Are you sure?",
+                parent=self.root):
+            return
+
+        set_start_with_windows(False)
+
+        if getattr(sys, "frozen", False):
+            # PyInstaller build: sys.executable IS the exe.
+            exe = sys.executable
+            ps = f"Start-Sleep -Seconds 2; Remove-Item -LiteralPath '{exe}' -Force"
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-Command", ps],
+                creationflags=0x08000000 | 0x00000008,  # NO_WINDOW | DETACHED
+            )
+        else:
+            messagebox.showinfo(
+                "Uninstall Caps Lock Notifier",
+                "Startup shortcut removed. To finish, delete the program\n"
+                "files (CapsLockNotifier.pyw and install-and-run.bat).",
+                parent=self.root)
+
+        self.quit()
 
     # -- toast show/hide ---------------------------------------------------
     def _show_toast(self):
