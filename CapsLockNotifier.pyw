@@ -77,9 +77,11 @@ def get_work_area():
 
 
 def play_toggle_sound():
+    """A soft high blip (1200 Hz, 100 ms) — deliberately short and
+    gentle, not a Windows system sound."""
     try:
         import winsound
-        winsound.MessageBeep(winsound.MB_ICONASTERISK)
+        winsound.Beep(1200, 100)
     except Exception:
         pass
 
