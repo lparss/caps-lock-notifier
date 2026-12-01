@@ -76,16 +76,6 @@ def get_work_area():
     return 0, 0, ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)
 
 
-def round_window_corners(window, width, height, radius=14):
-    """Give a borderless window rounded corners (Windows only)."""
-    try:
-        hwnd = window.winfo_id()
-        rgn = ctypes.windll.gdi32.CreateRoundRectRgn(0, 0, width + 1, height + 1, radius, radius)
-        ctypes.windll.user32.SetWindowRgn(hwnd, rgn, True)
-    except Exception:
-        pass  # Square corners are fine if this fails
-
-
 def play_toggle_sound():
     try:
         import winsound
@@ -185,7 +175,7 @@ class CapsLockNotifier:
 
         # Toast size
         self.width = 230
-        self.height = 58
+        self.height = 50
 
         self._build_toast()
         self._build_tray()
@@ -201,35 +191,25 @@ class CapsLockNotifier:
         self.toast.overrideredirect(True)
         self.toast.attributes("-topmost", True)
         self.toast.attributes("-alpha", 0.0)
+        # Square toast, all red — the window background matches the frame
+        # so there is no dark border around it.
+        self.toast.configure(bg="#ef4444")
 
         # Bottom-right, just above the taskbar
         _, _, right, bottom = get_work_area()
         x = right - self.width - 16
         y = bottom - self.height - 16
         self.toast.geometry(f"{self.width}x{self.height}+{x}+{y}")
-        round_window_corners(self.toast, self.width, self.height)
 
-        frame = tk.Frame(self.toast, bg="#1f2937")
+        frame = tk.Frame(self.toast, bg="#ef4444")
         frame.pack(fill="both", expand=True)
 
-        # Red accent bar on the left
-        tk.Frame(frame, bg="#ef4444", width=5).pack(side="left", fill="y")
-
-        text_frame = tk.Frame(frame, bg="#1f2937")
-        text_frame.pack(side="left", fill="both", expand=True, padx=12, pady=8)
-        tk.Label(text_frame, text="CAPS LOCK ON", font=("Segoe UI", 11, "bold"),
-                 fg="white", bg="#1f2937").pack(anchor="w")
-        tk.Label(text_frame, text="Caps Lock is on — watch your typing",
-                 font=("Segoe UI", 9), fg="#9ca3af", bg="#1f2937").pack(anchor="w")
-
-        # Dismiss (X) — hides the toast until Caps Lock is toggled again
-        close = tk.Label(frame, text="✕", font=("Segoe UI", 10),
-                         fg="#9ca3af", bg="#1f2937", cursor="hand2")
-        close.pack(side="right", padx=(0, 10))
-        close.bind("<Button-1>", lambda e: self._dismiss_toast())
+        label = tk.Label(frame, text="CAPS LOCK ON", font=("Segoe UI", 12, "bold"),
+                         fg="white", bg="#ef4444")
+        label.pack(fill="both", expand=True)
 
         # Right-click anywhere on the toast for the menu
-        for widget in (self.toast, frame, text_frame):
+        for widget in (self.toast, frame, label):
             widget.bind("<Button-3>", self._show_menu)
 
         self.toast.protocol("WM_DELETE_WINDOW", self._dismiss_toast)
@@ -384,7 +364,9 @@ class CapsLockNotifier:
                 self._show_toast()
             else:
                 self._hide_toast()
-            if self.sound_on:
+            # Sound only when Caps Lock is turned ON, never when it is
+            # turned off — the off-beep was distracting.
+            if caps_on and self.sound_on:
                 play_toggle_sound()
             self.was_caps_on = caps_on
             self._refresh_tray()
