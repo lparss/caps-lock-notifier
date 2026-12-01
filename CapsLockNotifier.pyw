@@ -78,11 +78,19 @@ def get_work_area():
 
 
 def play_toggle_sound():
-    """A soft high blip (1200 Hz, 100 ms) — deliberately short and
-    gentle, not a Windows system sound."""
+    """A soft, quick notification sound. Prefers the Windows 11
+    notification chime (a gentle two-note chime with a natural decay,
+    not a harsh square-wave beep). Falls back to a short low blip
+    (880 Hz, 70 ms) if that sound file is not on this PC."""
     try:
         import winsound
-        winsound.Beep(1200, 100)
+        system_root = os.environ.get("SystemRoot", r"C:\Windows")
+        chime = Path(system_root) / "Media" / "Windows Notify System Generic.wav"
+        if chime.exists():
+            winsound.PlaySound(str(chime),
+                               winsound.SND_FILENAME | winsound.SND_ASYNC)
+            return
+        winsound.Beep(880, 70)
     except Exception:
         pass
 
