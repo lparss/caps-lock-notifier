@@ -25,6 +25,7 @@ import ctypes
 import os
 import subprocess
 import sys
+import time
 import tkinter as tk
 from tkinter import messagebox
 from pathlib import Path
@@ -380,6 +381,11 @@ class CapsLockNotifier:
                 self.tray.stop()
             except Exception:
                 pass
+            # Give Windows a moment to actually remove the tray icon
+            # before the process exits. Without this pause the exit can
+            # cut off the removal, leaving the icon behind as a "ghost"
+            # until the tray refreshes.
+            time.sleep(0.3)
         try:
             self.root.destroy()
         except Exception:
